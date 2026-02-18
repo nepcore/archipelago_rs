@@ -7,6 +7,8 @@ use futures_util::{
 use thiserror::Error;
 use tokio::net::TcpStream;
 use tokio_tungstenite::{connect_async, MaybeTlsStream, WebSocketStream};
+use tungstenite::error::Error;
+use tungstenite::handshake::client::Response;
 use tungstenite::protocol::Message;
 
 use crate::protocol::*;
@@ -57,6 +59,13 @@ impl<S> ArchipelagoClient<S>
 where
     S: for<'a> serde::de::Deserialize<'a>,
 {
+    async fn connect_insecure(url: &str) -> Result<(WebSocketStream<MaybeTlsStream<TcpStream>>, Response), Error> {
+        let mut ws_url = String::new();
+        ws_url.push_str("ws://");
+        ws_url.push_str(url);
+        connect_async(&ws_url).await
+    }
+
     /**
      * Create an instance of the client and connect to the server on the given URL
      */
@@ -65,14 +74,11 @@ where
         let mut wss_url = String::new();
         wss_url.push_str("wss://");
         wss_url.push_str(url);
+        let _ = rustls::crypto::ring::default_provider().install_default();
         let (mut ws, _) = match connect_async(&wss_url).await {
             Ok(result) => result,
-            Err(tungstenite::error::Error::Tls(_)) => {
-                let mut ws_url = String::new();
-                ws_url.push_str("ws://");
-                ws_url.push_str(url);
-                connect_async(&ws_url).await?
-            }
+            Err(tungstenite::error::Error::Tls(_)) => Self::connect_insecure(url).await?,
+            Err(tungstenite::error::Error::Io(ref e)) if e.get_ref().unwrap().is::<rustls::Error>() => Self::connect_insecure(url).await?,
             Err(error) => return Err(ArchipelagoError::NetworkError(error)),
         };
 
