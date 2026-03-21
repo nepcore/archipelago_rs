@@ -78,7 +78,7 @@ where
         let (mut ws, _) = match connect_async(&wss_url).await {
             Ok(result) => result,
             Err(tungstenite::error::Error::Tls(_)) => Self::connect_insecure(url).await?,
-            Err(tungstenite::error::Error::Io(ref e)) if e.get_ref().unwrap().is::<rustls::Error>() => Self::connect_insecure(url).await?,
+            Err(tungstenite::error::Error::Io(ref e)) if e.get_ref().map(|err| err.is::<rustls::Error>()).unwrap_or(false) => Self::connect_insecure(url).await?,
             Err(error) => return Err(ArchipelagoError::NetworkError(error)),
         };
 
