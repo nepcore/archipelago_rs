@@ -7,7 +7,7 @@ use std::time::SystemTime;
 #[derive(Debug, Clone)]
 pub struct DeathLinkOptions {
     pub(crate) games: Option<Vec<String>>,
-    pub(crate) slots: Option<Vec<String>>,
+    pub(crate) slots: Option<Vec<i64>>,
     pub(crate) time: Option<SystemTime>,
     pub(crate) cause: Option<String>,
 }
