@@ -34,7 +34,7 @@ impl DeathLinkOptions {
     /// Sets the names of slots to which this death link will be broadcast.
     ///
     /// By default, it's broadcast to all slots.
-    pub fn slots(mut self, slots: Vec<String>) -> Self {
+    pub fn slots(mut self, slots: Vec<i64>) -> Self {
         self.slots = Some(slots);
         self
     }
