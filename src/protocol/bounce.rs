@@ -73,7 +73,7 @@ pub struct DeathLink {
 #[derive(Debug, Clone)]
 pub struct Bounce {
     pub games: Option<Vec<String>>,
-    pub slots: Option<Vec<String>>,
+    pub slots: Option<Vec<i64>>,
     pub tags: Vec<String>,
     pub data: BounceData,
 }
