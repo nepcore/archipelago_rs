@@ -273,7 +273,7 @@ where
     pub async fn bounce(
         &mut self,
         games: Option<Vec<String>>,
-        slots: Option<Vec<String>>,
+        slots: Option<Vec<i64>>,
         tags: Vec<String>,
         data: Option<serde_json::Value>,
     ) -> Result<(), ArchipelagoError> {
@@ -427,7 +427,7 @@ impl ArchipelagoClientSender {
     pub async fn bounce(
         &mut self,
         games: Option<Vec<String>>,
-        slots: Option<Vec<String>>,
+        slots: Option<Vec<i64>>,
         tags: Vec<String>,
         data: Option<serde_json::Value>,
     ) -> Result<(), ArchipelagoError> {
